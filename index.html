@@ -13,6 +13,14 @@
       <p class="subtitle">W5 Pull Request 練習</p>
     </header>
 
+    <!-- 搜尋列 -->
+    <div class="search-area">
+      <input id="search-input" type="text" placeholder="🔍 搜尋訊息...">
+      <button id="search-btn" onclick="highlightMessages()">搜尋</button>
+      <button id="clear-btn" onclick="clearHighlight()">清除</button>
+    </div>
+    <div id="search-result"></div>
+
     <div id="chat-box">
       <div class="message bot">
         嗨！這週我們要學 Pull Request 🔀 試著修改我，然後開一個 PR 吧！
@@ -45,10 +53,60 @@
 
       input.value = '';
       chatBox.scrollTop = chatBox.scrollHeight;
+
+      // 若搜尋中，自動重新高亮新訊息
+      const keyword = document.getElementById('search-input').value.trim();
+      if (keyword) highlightMessages();
+    }
+
+    function highlightMessages() {
+      const keyword = document.getElementById('search-input').value.trim();
+      const result = document.getElementById('search-result');
+      const messages = document.querySelectorAll('#chat-box .message');
+
+      // 先清除舊高亮
+      messages.forEach(msg => {
+        msg.innerHTML = msg.textContent;
+        msg.classList.remove('highlight-match');
+      });
+
+      if (!keyword) {
+        result.textContent = '';
+        return;
+      }
+
+      let count = 0;
+      const regex = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+
+      messages.forEach(msg => {
+        const original = msg.textContent;
+        if (regex.test(original)) {
+          count++;
+          msg.classList.add('highlight-match');
+          msg.innerHTML = original.replace(regex, match => `<mark>${match}</mark>`);
+          regex.lastIndex = 0;
+        }
+      });
+
+      result.textContent = count > 0 ? `找到 ${count} 則符合的訊息` : '找不到符合的訊息';
+    }
+
+    function clearHighlight() {
+      const messages = document.querySelectorAll('#chat-box .message');
+      messages.forEach(msg => {
+        msg.innerHTML = msg.textContent;
+        msg.classList.remove('highlight-match');
+      });
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-result').textContent = '';
     }
 
     document.getElementById('user-input').addEventListener('keypress', function(e) {
       if (e.key === 'Enter') sendMessage();
+    });
+
+    document.getElementById('search-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') highlightMessages();
     });
   </script>
 
